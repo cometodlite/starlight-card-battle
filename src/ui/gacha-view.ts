@@ -1,18 +1,22 @@
+import { packs } from '../data/cards';
 import type { CardRarity } from '../data/types';
 import {
   COST,
   DEFAULT_STATE,
-  PITY_LIMIT,
-  POOL_SIZE,
   type PullKind,
   type PullResult,
   canAfford,
-  ownedCount,
+  packOwned,
+  packSize,
+  pityRemaining,
   pull,
 } from '../game/gacha';
 import { clearGacha } from '../game/storage';
 import type { AppContext } from './context';
-import { displayCard, topbar, wireNav } from './shell';
+import { displayCard, esc, topbar, wireNav } from './shell';
+
+/** Currently selected pack. Persists across view switches. */
+let activePackId = Object.keys(packs)[0];
 
 const prefersReducedMotion = (): boolean =>
   window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
@@ -29,8 +33,10 @@ const DWELL: Record<CardRarity, number> = { common: 260, rare: 320, epic: 620, l
 
 export function mountGacha(root: HTMLElement, ctx: AppContext): void {
   const { gacha } = ctx;
-  const owned = ownedCount(gacha);
-  const toPity = Math.max(0, PITY_LIMIT - gacha.pity);
+  if (!packs[activePackId]) activePackId = Object.keys(packs)[0];
+  const pack = packs[activePackId];
+  const owned = packOwned(gacha, activePackId);
+  const toPity = pityRemaining(gacha, activePackId);
 
   const pullButton = (kind: PullKind, label: string): string => {
     const { currency, amount } = COST[kind];
@@ -41,15 +47,28 @@ export function mountGacha(root: HTMLElement, ctx: AppContext): void {
     </button>`;
   };
 
+  const packTabs =
+    Object.keys(packs).length > 1
+      ? `<div class="pack-tabs">${Object.values(packs)
+          .map(
+            (p) =>
+              `<button data-pack="${p.id}"${
+                p.id === activePackId ? ' class="active"' : ''
+              }>${esc(p.name)}</button>`,
+          )
+          .join('')}</div>`
+      : '';
+
   root.innerHTML = `
     <main class="gacha-shell">
       <div class="stars stars-a"></div><div class="stars stars-b"></div><div class="moon"></div>
       ${topbar('gacha', gacha.wallet)}
       <section class="summon-stage">
+        ${packTabs}
         <div class="summon-orb" aria-hidden="true"><i>✦</i></div>
         <div class="summon-copy">
-          <h1>별빛 소환</h1>
-          <p>흩어진 별의 조각을 모아, 아직 만나지 못한 힘을 부릅니다.</p>
+          <h1>${esc(pack.name)}</h1>
+          <p>${esc(pack.blurb ?? '아직 만나지 못한 힘을 부릅니다.')}</p>
           <p class="pity">천장까지 <b>${toPity}</b>회 · 10연은 최소 <b>RARE</b> 확정</p>
         </div>
         <div class="summon-actions">
@@ -57,7 +76,7 @@ export function mountGacha(root: HTMLElement, ctx: AppContext): void {
           ${pullButton('ten', '10연 소환')}
         </div>
         <div class="summon-foot">
-          <span class="dex">도감 <b>${owned} / ${POOL_SIZE}</b></span>
+          <span class="dex">${esc(pack.name)} <b>${owned} / ${packSize(activePackId)}</b></span>
           <button class="link-btn" data-reset>기록 초기화</button>
         </div>
       </section>
@@ -65,11 +84,18 @@ export function mountGacha(root: HTMLElement, ctx: AppContext): void {
 
   wireNav(root, ctx.navigate);
 
+  for (const tab of root.querySelectorAll<HTMLButtonElement>('[data-pack]')) {
+    tab.addEventListener('click', () => {
+      activePackId = tab.dataset.pack!;
+      mountGacha(root, ctx);
+    });
+  }
+
   for (const button of root.querySelectorAll<HTMLButtonElement>('[data-pull]')) {
     button.addEventListener('click', () => {
       const kind = button.dataset.pull as PullKind;
       if (!canAfford(gacha, kind)) return;
-      const outcome = pull(gacha, kind);
+      const outcome = pull(gacha, activePackId, kind);
       openReveal(root, kind, outcome.results, () => {
         ctx.setGacha(outcome.state);
         mountGacha(root, ctx);

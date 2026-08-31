@@ -1,4 +1,4 @@
-import { cards } from '../data/cards';
+import { cards, packs } from '../data/cards';
 import type { CardDefinition, CardRarity } from '../data/types';
 
 export type PullKind = 'single' | 'ten';
@@ -14,10 +14,10 @@ export interface PullResult {
 
 export interface GachaState {
   wallet: Record<Currency, number>;
-  /** cardId -> copies owned. */
+  /** cardId -> copies owned (shared across every pack). */
   owned: Record<string, number>;
-  /** Pulls since the last legendary (drives the pity guarantee). */
-  pity: number;
+  /** packId -> pulls since that pack's last legendary (drives the pity guarantee). */
+  pity: Record<string, number>;
 }
 
 /** Drop rates by rarity. Keys are ordered most→least common for the roll. */
@@ -36,8 +36,9 @@ export const SHARD_VALUE: Record<CardRarity, number> = {
   legendary: 200,
 };
 
-export const PACK_SIZE = 10;
-/** A legendary is guaranteed at least once every this many pulls. */
+/** Cards revealed in a ten-pull. */
+export const TEN_PULL_COUNT = 10;
+/** A legendary is guaranteed at least once every this many pulls from a pack. */
 export const PITY_LIMIT = 60;
 /** The final card of a ten-pull is at least this rarity. */
 export const TEN_PULL_FLOOR: CardRarity = 'rare';
@@ -50,19 +51,34 @@ export const COST: Record<PullKind, { currency: Currency; amount: number }> = {
 export const DEFAULT_STATE: GachaState = {
   wallet: { gem: 40, shard: 2000 },
   owned: {},
-  pity: 0,
+  pity: {},
 };
 
 const RARITY_RANK: Record<CardRarity, number> = { common: 0, rare: 1, epic: 2, legendary: 3 };
 
-/** Every card of a given rarity (falls back to commons if a tier is somehow empty). */
-export const cardsOfRarity = (rarity: CardRarity): CardDefinition[] => {
-  const pool = Object.values(cards).filter((card) => card.rarity === rarity);
-  return pool.length ? pool : Object.values(cards).filter((card) => card.rarity === 'common');
-};
+/** The card pool a pack draws from, in its authored order. */
+export function packPool(packId: string): CardDefinition[] {
+  const pack = packs[packId];
+  if (!pack) throw new Error(`Unknown pack: ${packId}`);
+  return pack.cardIds.map((id) => cards[id]);
+}
 
-/** Total number of distinct cards in the pool. */
-export const POOL_SIZE = Object.keys(cards).length;
+/** Number of distinct cards a pack contains. */
+export const packSize = (packId: string): number => packPool(packId).length;
+
+/** How many of a pack's cards the player owns at least one copy of. */
+export const packOwned = (state: GachaState, packId: string): number =>
+  packs[packId].cardIds.filter((id) => (state.owned[id] ?? 0) > 0).length;
+
+/** Pulls remaining until this pack's guaranteed legendary. */
+export const pityRemaining = (state: GachaState, packId: string): number =>
+  Math.max(0, PITY_LIMIT - (state.pity[packId] ?? 0));
+
+/** Cards of a rarity within a pool (falls back to the whole pool if the tier is empty). */
+const ofRarity = (pool: CardDefinition[], rarity: CardRarity): CardDefinition[] => {
+  const hit = pool.filter((card) => card.rarity === rarity);
+  return hit.length ? hit : pool;
+};
 
 const rollRarity = (rng: () => number): CardRarity => {
   let roll = rng();
@@ -75,49 +91,54 @@ const rollRarity = (rng: () => number): CardRarity => {
 
 const pick = <T>(list: T[], rng: () => number): T => list[Math.floor(rng() * list.length)];
 
-export const pullCount = (kind: PullKind): number => (kind === 'single' ? 1 : PACK_SIZE);
+export const pullCount = (kind: PullKind): number => (kind === 'single' ? 1 : TEN_PULL_COUNT);
 
 export const canAfford = (state: GachaState, kind: PullKind): boolean => {
   const { currency, amount } = COST[kind];
   return state.wallet[currency] >= amount;
 };
 
+/** Total distinct cards owned across all packs. */
 export const ownedCount = (state: GachaState): number => Object.keys(state.owned).length;
 
 /**
- * Resolve one pull (single or ten). Deducts the cost, rolls each card applying
- * the pity guarantee and the ten-pull rarity floor, banks duplicate shards, and
- * returns a fresh state plus the ordered results. Pass a seeded `rng` for tests.
+ * Resolve one pull (single or ten) from `packId`. Deducts the cost, rolls each
+ * card applying the pack's pity guarantee and the ten-pull rarity floor, banks
+ * duplicate shards, and returns a fresh state plus the ordered results. Pass a
+ * seeded `rng` for tests.
  */
 export function pull(
   state: GachaState,
+  packId: string,
   kind: PullKind,
   rng: () => number = Math.random,
 ): { state: GachaState; results: PullResult[] } {
+  const pool = packPool(packId);
   const next = structuredClone(state);
   const { currency, amount } = COST[kind];
   next.wallet[currency] -= amount;
 
   const count = pullCount(kind);
   const results: PullResult[] = [];
+  let pity = next.pity[packId] ?? 0;
 
   for (let i = 0; i < count; i += 1) {
-    next.pity += 1;
+    pity += 1;
     let rarity = rollRarity(rng);
 
-    if (next.pity >= PITY_LIMIT) rarity = 'legendary';
+    if (pity >= PITY_LIMIT) rarity = 'legendary';
 
-    const isLastOfPack = kind === 'ten' && i === count - 1;
-    const packHasFloor = results.some(
+    const isLastOfTen = kind === 'ten' && i === count - 1;
+    const alreadyHasFloor = results.some(
       (r) => RARITY_RANK[r.card.rarity] >= RARITY_RANK[TEN_PULL_FLOOR],
     );
-    if (isLastOfPack && !packHasFloor && RARITY_RANK[rarity] < RARITY_RANK[TEN_PULL_FLOOR]) {
+    if (isLastOfTen && !alreadyHasFloor && RARITY_RANK[rarity] < RARITY_RANK[TEN_PULL_FLOOR]) {
       rarity = TEN_PULL_FLOOR;
     }
 
-    if (rarity === 'legendary') next.pity = 0;
+    if (rarity === 'legendary') pity = 0;
 
-    const card = pick(cardsOfRarity(rarity), rng);
+    const card = pick(ofRarity(pool, rarity), rng);
     const had = next.owned[card.id] ?? 0;
     const isNew = had === 0;
     next.owned[card.id] = had + 1;
@@ -128,5 +149,6 @@ export function pull(
     results.push({ card, isNew, shards });
   }
 
+  next.pity[packId] = pity;
   return { state: next, results };
 }

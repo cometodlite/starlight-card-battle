@@ -72,6 +72,16 @@ export interface DeckDefinition {
   cardIds: string[];
 }
 
+/** A summon pack: the pool of cards a single pull draws from. */
+export interface PackDefinition {
+  id: string;
+  name: string;
+  /** Card ids that make up this pack's pull pool. */
+  cardIds: string[];
+  /** One-line theme blurb shown on the summon screen. */
+  blurb?: string;
+}
+
 export interface BattleDefinition {
   id: string;
   /** Small-caps label shown in the mission panel, e.g. "CHAPTER 02 · THORN HOLLOW". */

@@ -8,10 +8,13 @@ export function loadGacha(): GachaState {
     const raw = localStorage.getItem(KEY);
     if (!raw) return structuredClone(DEFAULT_STATE);
     const parsed = JSON.parse(raw) as Partial<GachaState>;
+    // `pity` was a single number before packs; drop that old shape.
+    const pity =
+      parsed.pity && typeof parsed.pity === 'object' ? parsed.pity : {};
     return {
       wallet: { ...DEFAULT_STATE.wallet, ...parsed.wallet },
       owned: parsed.owned ?? {},
-      pity: parsed.pity ?? 0,
+      pity,
     };
   } catch {
     return structuredClone(DEFAULT_STATE);
