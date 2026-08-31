@@ -53,6 +53,10 @@ export interface CharacterDefinition {
   taunt?: string;
   /** Enemy-only: attack pattern. Falls back to BALANCE.enemyAttack when absent. */
   attack?: AttackPattern;
+  /** True for characters the player can field. */
+  playable?: boolean;
+  /** Playable-only: the character's signature card id. */
+  signatureCardId?: string;
 }
 
 export interface DeckDefinition {
