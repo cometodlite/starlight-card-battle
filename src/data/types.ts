@@ -40,6 +40,12 @@ export interface CardArt {
   primary: string;
   secondary: string;
   icon: string;
+  /**
+   * Optional illustration path, relative to the app base URL
+   * (e.g. `art/characters/luna.webp`). When absent, the primary/secondary
+   * gradient + icon are used as the fallback art.
+   */
+  image?: string;
 }
 
 export interface CharacterDefinition {

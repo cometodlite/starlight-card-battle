@@ -3,7 +3,7 @@ import type { BattleDefinition, CardDefinition, CharacterDefinition, DeckDefinit
 export const characters: Record<string, CharacterDefinition> = {
   luna: {
     id: 'luna', name: '루나', title: '별빛 마도소녀', element: 'starlight', maxHp: 36,
-    portrait: { primary: '#ef9bc7', secondary: '#927ee8', icon: '✦' },
+    portrait: { primary: '#ef9bc7', secondary: '#927ee8', icon: '✦', image: 'art/characters/luna.webp' },
     playable: true, signatureCardId: 'supernova',
   },
   mio: {
@@ -18,19 +18,19 @@ export const characters: Record<string, CharacterDefinition> = {
   },
   yuri: {
     id: 'yuri', name: '유리', title: '꿈결의 악몽', element: 'shadow', maxHp: 42,
-    portrait: { primary: '#46326f', secondary: '#dd6fbb', icon: '☾' },
+    portrait: { primary: '#46326f', secondary: '#dd6fbb', icon: '☾', image: 'art/characters/yuri.webp' },
     taunt: '후후, 꿈의 끝을 보여줄게…',
     attack: { base: 7, cycle: 3 },
   },
   nox: {
     id: 'nox', name: '녹스', title: '별을 쫓는 그림자', element: 'shadow', maxHp: 46,
-    portrait: { primary: '#3a2a5c', secondary: '#7d5bd0', icon: '✵' },
+    portrait: { primary: '#3a2a5c', secondary: '#7d5bd0', icon: '✵', image: 'art/characters/nox.webp' },
     taunt: '네 별빛… 내가 전부 삼켜줄게.',
     attack: { base: 8, cycle: 2, ramp: 1, max: 16 },
   },
   selene: {
     id: 'selene', name: '셀레네', title: '잠든 달의 여신', element: 'moon', maxHp: 64,
-    portrait: { primary: '#8ab6ff', secondary: '#c9a3ff', icon: '◐' },
+    portrait: { primary: '#8ab6ff', secondary: '#c9a3ff', icon: '◐', image: 'art/characters/selene.webp' },
     taunt: '꿈에서 깨어나면… 아무것도 남지 않아.',
     attack: { base: 9, cycle: 3, ramp: 2, max: 22 },
   },
