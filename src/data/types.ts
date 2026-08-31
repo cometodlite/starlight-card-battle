@@ -5,6 +5,19 @@ export type Element = 'starlight' | 'moon' | 'bloom' | 'shadow';
 /** Result of a finished battle, or `null` while it is still in progress. */
 export type Outcome = 'victory' | 'defeat' | null;
 
+/**
+ * How much damage an enemy deals when a turn ends. See `enemyIntent`:
+ * `base + (turn % cycle) + ramp * (turn - 1)`, capped at `max`.
+ */
+export interface AttackPattern {
+  base: number;
+  cycle: number;
+  /** Extra damage added for every turn elapsed. Defaults to 0. */
+  ramp?: number;
+  /** Optional hard cap on the per-turn damage. */
+  max?: number;
+}
+
 export interface CardDefinition {
   id: string;
   name: string;
@@ -38,6 +51,8 @@ export interface CharacterDefinition {
   portrait: CardArt;
   /** Optional line shown in the enemy speech bubble. */
   taunt?: string;
+  /** Enemy-only: attack pattern. Falls back to BALANCE.enemyAttack when absent. */
+  attack?: AttackPattern;
 }
 
 export interface DeckDefinition {
@@ -49,6 +64,10 @@ export interface DeckDefinition {
 
 export interface BattleDefinition {
   id: string;
+  /** Small-caps label shown in the mission panel, e.g. "CHAPTER 02 · THORN HOLLOW". */
+  chapter: string;
+  /** Human-readable battle name shown under the chapter label. */
+  title: string;
   enemy: CharacterDefinition;
   reward: string;
   background: string;
