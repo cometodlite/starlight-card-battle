@@ -17,6 +17,9 @@
 /* ============ 소환 (gacha) ============ */
 .gacha-shell{min-height:100vh;position:relative;overflow:hidden;background:radial-gradient(circle at 72% 16%,#6a469a 0,#2c1d5f 22%,transparent 44%),radial-gradient(circle at 16% 82%,#ef7aa5 0,#6a3f8f 20%,transparent 50%),linear-gradient(160deg,#17114a 0%,#34215f 48%,#7a3a7a 100%)}
 .summon-stage{position:relative;z-index:1;min-height:calc(100vh - 78px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;padding:44px 20px}
+.pack-tabs{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.pack-tabs button{border:1px solid #ffffff2e;background:#ffffff12;color:#e7d9f6;border-radius:999px;padding:7px 16px;font-size:13px;font-weight:700;cursor:pointer}
+.pack-tabs button.active{background:rgba(250,183,226,.24);border-color:#ffffff40;color:#fff}
 .summon-orb{width:132px;height:132px;border-radius:50%;display:grid;place-items:center;font-size:54px;color:#fff3c8;background:radial-gradient(circle at 38% 34%,#ffe9a8,#ef9bc7 46%,#7854ca 100%);box-shadow:0 0 44px rgba(239,155,199,.55),0 0 100px rgba(120,84,202,.4);animation:orbFloat 3.6s ease-in-out infinite alternate}
 .summon-orb i{font-style:normal;filter:drop-shadow(0 2px 6px #5a2a7a)}
 @keyframes orbFloat{to{transform:translateY(-11px) scale(1.035)}}

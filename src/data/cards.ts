@@ -1,4 +1,10 @@
-import type { BattleDefinition, CardDefinition, CharacterDefinition, DeckDefinition } from './types';
+import type {
+  BattleDefinition,
+  CardDefinition,
+  CharacterDefinition,
+  DeckDefinition,
+  PackDefinition,
+} from './types';
 
 export const characters: Record<string, CharacterDefinition> = {
   luna: {
@@ -63,6 +69,20 @@ export const cards: Record<string, CardDefinition> = {
   voidcall: { id: 'voidcall', name: '공허의 부름', kind: 'skill', rarity: 'rare', element: 'shadow', cost: 0, power: 2, draw: 1, description: '2 피해를 주고 카드 1장을 뽑습니다.', flavor: '어둠은 언제나 한 발짝 뒤에서 대답한다.', art: { primary: '#4a326d', secondary: '#b268bb', icon: '✶' } },
   nightveil: { id: 'nightveil', name: '밤의 장막', kind: 'guard', rarity: 'common', element: 'shadow', cost: 1, power: 7, description: '이번 턴 방어도를 7 얻습니다.', flavor: '밤을 끌어당겨 몸을 감싼다.', art: { primary: '#4b3a72', secondary: '#9a6fc9', icon: '☾' } },
   eclipse: { id: 'eclipse', name: '월식', kind: 'attack', rarity: 'epic', element: 'shadow', cost: 2, power: 13, description: '적에게 13 피해를 줍니다.', flavor: '빛을 삼킨 자리엔 무엇이 남을까.', art: { primary: '#5a3f86', secondary: '#c96fc0', icon: '◑' } },
+};
+
+export const packs: Record<string, PackDefinition> = {
+  luna: {
+    id: 'luna',
+    name: '루나 팩',
+    blurb: '별빛 마도소녀가 처음 손에 쥔 별자리. 네 기운의 16장.',
+    cardIds: [
+      'glimmer', 'comet', 'wish', 'meteor', 'supernova',
+      'pulse', 'crescent', 'barrier', 'lullaby',
+      'bramble', 'ribbon', 'thornguard', 'petalstorm',
+      'voidcall', 'nightveil', 'eclipse',
+    ],
+  },
 };
 
 export const starterDeck: DeckDefinition = {
