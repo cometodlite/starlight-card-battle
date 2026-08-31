@@ -4,6 +4,17 @@ export const characters: Record<string, CharacterDefinition> = {
   luna: {
     id: 'luna', name: '루나', title: '별빛 마도소녀', element: 'starlight', maxHp: 36,
     portrait: { primary: '#ef9bc7', secondary: '#927ee8', icon: '✦' },
+    playable: true, signatureCardId: 'supernova',
+  },
+  mio: {
+    id: 'mio', name: '미오', title: '조각달의 마도소녀', element: 'moon', maxHp: 38,
+    portrait: { primary: '#b8d0f5', secondary: '#7b6fd0', icon: '☾' },
+    playable: true, signatureCardId: 'moonwaltz',
+  },
+  rin: {
+    id: 'rin', name: '린', title: '개화의 마도소녀', element: 'bloom', maxHp: 34,
+    portrait: { primary: '#ffc6d4', secondary: '#e58bb0', icon: '✿' },
+    playable: true, signatureCardId: 'fullbloom',
   },
   yuri: {
     id: 'yuri', name: '유리', title: '꿈결의 악몽', element: 'shadow', maxHp: 42,
@@ -39,12 +50,14 @@ export const cards: Record<string, CardDefinition> = {
   barrier: { id: 'barrier', name: '스텔라 배리어', kind: 'guard', rarity: 'common', element: 'moon', cost: 1, power: 8, description: '이번 턴 방어도를 8 얻습니다.', flavor: '별의 조각들이 우산처럼 내려앉는다.', art: { primary: '#b1d9ff', secondary: '#5e71d8', icon: '☂' } },
   lullaby: { id: 'lullaby', name: '별의 자장가', kind: 'guard', rarity: 'rare', element: 'moon', cost: 1, power: 12, description: '이번 턴 방어도를 12 얻습니다.', flavor: '잠든 사이엔 아무도 다치지 않아.', art: { primary: '#a9c9ff', secondary: '#5566c9', icon: '☾' } },
   nebula: { id: 'nebula', name: '성운의 숨결', kind: 'skill', rarity: 'epic', element: 'moon', cost: 1, power: 5, gainEnergy: 1, description: '5 피해를 주고 에너지 1을 얻습니다.', flavor: '먼 별들이 뒤척이며 숨을 내쉰다.', art: { primary: '#c7c0ff', secondary: '#6f66c9', icon: '✵' } },
+  moonwaltz: { id: 'moonwaltz', name: '월광 왈츠', kind: 'attack', rarity: 'legendary', element: 'moon', cost: 3, power: 20, description: '적에게 20 피해를 줍니다.', flavor: '달빛을 밟으며 세 걸음, 그리고 마지막 회전.', art: { primary: '#a9c6ff', secondary: '#6f5fc9', icon: '☾' } },
 
   // — bloom —
   bramble: { id: 'bramble', name: '가시 덩굴', kind: 'skill', rarity: 'common', element: 'bloom', cost: 1, power: 5, draw: 1, description: '5 피해를 주고 카드 1장을 뽑습니다.', flavor: '뻗어나간 덩굴 끝마다 작은 꽃이 핀다.', art: { primary: '#ffcbd6', secondary: '#e07396', icon: '❁' } },
   ribbon: { id: 'ribbon', name: '루나 리본', kind: 'skill', rarity: 'epic', element: 'bloom', cost: 1, power: 4, draw: 1, description: '4 피해를 주고 카드 1장을 뽑습니다.', flavor: '마음을 묶는 마법의 리본.', art: { primary: '#ffc3c9', secondary: '#ec668a', icon: '🎀' } },
   thornguard: { id: 'thornguard', name: '가시 정원', kind: 'guard', rarity: 'rare', element: 'bloom', cost: 1, power: 9, description: '이번 턴 방어도를 9 얻습니다.', flavor: '함부로 다가오면 찔릴 거야.', art: { primary: '#ffb9c6', secondary: '#d95f7f', icon: '✿' } },
   petalstorm: { id: 'petalstorm', name: '꽃잎 폭풍', kind: 'attack', rarity: 'epic', element: 'bloom', cost: 2, power: 12, description: '적에게 12 피해를 줍니다.', flavor: '흩날리는 꽃잎 하나하나가 칼날.', art: { primary: '#ffc0cf', secondary: '#e75f92', icon: '❀' } },
+  fullbloom: { id: 'fullbloom', name: '만개, 봄의 진혼곡', kind: 'skill', rarity: 'legendary', element: 'bloom', cost: 2, power: 8, draw: 3, description: '8 피해를 주고 카드 3장을 뽑습니다.', flavor: '한 번의 만개를 위해 사계절을 견뎠어.', art: { primary: '#ffc0d8', secondary: '#df6fa0', icon: '❀' } },
 
   // — shadow —
   voidcall: { id: 'voidcall', name: '공허의 부름', kind: 'skill', rarity: 'rare', element: 'shadow', cost: 0, power: 2, draw: 1, description: '2 피해를 주고 카드 1장을 뽑습니다.', flavor: '어둠은 언제나 한 발짝 뒤에서 대답한다.', art: { primary: '#4a326d', secondary: '#b268bb', icon: '✶' } },
