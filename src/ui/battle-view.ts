@@ -1,4 +1,4 @@
-import type { CardDefinition, CardKind } from '../data/types';
+import type { CardDefinition, CardKind, CharacterDefinition } from '../data/types';
 import { BALANCE, enemyIntent } from '../game/config';
 import { type BattleState, createBattle, endTurn, nextBattle, playCard } from '../game/battle';
 import type { AppContext } from './context';
@@ -14,6 +14,18 @@ const energyDots = (energy: number): string =>
     { length: BALANCE.maxEnergy },
     (_, i) => `<i${i < energy ? '' : ' class="empty"'}>✦</i>`,
   ).join('');
+
+/** Portrait: real illustration when the character has one, decorative gradient fallback otherwise. */
+const portrait = (character: CharacterDefinition, side: 'enemy' | 'player'): string => {
+  const cls = side === 'enemy' ? 'enemy-portrait' : 'player-portrait';
+  const { primary, secondary, icon, image } = character.portrait;
+  if (image) {
+    return `<div class="portrait ${cls} has-art"><img src="${import.meta.env.BASE_URL}${image}" alt="${esc(character.name)}" loading="lazy" decoding="async"></div>`;
+  }
+  const face = side === 'enemy' ? '<i>◕</i><i>◕</i><b>⌣</b>' : '<i>•</i><i>•</i><b>⌣</b>';
+  const accent = side === 'enemy' ? `<div class="orb">${icon}</div>` : `<div class="ribbon">${icon}</div>`;
+  return `<div class="portrait ${cls}" style="--pp:${primary};--ps:${secondary}"><div class="hair"></div><div class="face">${face}</div>${accent}</div>`;
+};
 
 const cardTemplate = (card: CardDefinition, index: number, energy: number): string => {
   const affordable = card.cost <= energy;
@@ -58,13 +70,13 @@ export function mountBattle(root: HTMLElement, ctx: AppContext): void {
       <section class="battle-stage">
         <div class="enemy-area fighter">
           <div class="speech">"${esc(enemy.taunt ?? '')}"</div>
-          <div class="portrait enemy-portrait" style="--pp:${enemy.portrait.primary};--ps:${enemy.portrait.secondary}"><div class="hair"></div><div class="face"><i>◕</i><i>◕</i><b>⌣</b></div><div class="orb">${enemy.portrait.icon}</div></div>
+          ${portrait(enemy, 'enemy')}
           <div class="fighter-info enemy-info"><div><strong>${esc(enemy.name)}</strong><small>${esc(enemy.title)}</small></div><div class="hp"><span style="width:${hpPercent(state.enemyHp, enemy.maxHp)}"></span><b>${state.enemyHp} / ${enemy.maxHp}</b></div></div>
           <div class="intent"><span>☾</span><b>${enemyIntent(state.turn, enemy.attack)}</b><small>다음 공격</small></div>
         </div>
         <div class="versus">VS</div>
         <div class="player-area fighter">
-          <div class="portrait player-portrait" style="--pp:${player.portrait.primary};--ps:${player.portrait.secondary}"><div class="hair"></div><div class="face"><i>•</i><i>•</i><b>⌣</b></div><div class="ribbon">${player.portrait.icon}</div></div>
+          ${portrait(player, 'player')}
           <div class="fighter-info player-info"><div><strong>${esc(player.name)}</strong><small>${esc(player.title)}</small></div><div class="hp player-hp"><span style="width:${hpPercent(state.playerHp, player.maxHp)}"></span><b>${state.playerHp} / ${player.maxHp}</b></div></div>
           <div class="shield ${state.shield ? 'visible' : ''}">🛡 ${state.shield}</div>
         </div>
